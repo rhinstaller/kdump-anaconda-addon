@@ -19,11 +19,20 @@
 # Red Hat Author(s): David Shea <dshea@redhat.com>
 #
 import re
-__all__ = ["getReservedMemory", "getTotalMemory", "getMemoryBounds", "getLuksDevices"]
+__all__ = ["getReservedMemory", "getTotalMemory", "getMemoryBounds",
+           "getLuksDevices", "is_encrypted_dump_supported"]
 
 import blivet.arch
 from pyanaconda.modules.common.structures.storage import DeviceData
 from pyanaconda.modules.common.constants.services import STORAGE
+
+# Architectures where kdump can save a dump to an encrypted target
+# unattended (kernel-side CONFIG_CRASH_DM_CRYPT support).
+ENCRYPTED_DUMP_SUPPORTED_ARCHES = ("x86_64", "aarch64", "ppc64le")
+
+def is_encrypted_dump_supported():
+    """Return True if the current arch supports encrypted dump targets."""
+    return blivet.arch.get_arch() in ENCRYPTED_DUMP_SUPPORTED_ARCHES
 
 _reservedMemory = None
 def getReservedMemory():

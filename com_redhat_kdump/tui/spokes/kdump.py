@@ -24,7 +24,6 @@
 import os.path
 import re
 
-import blivet.arch
 from pyanaconda.modules.common.constants.services import STORAGE
 from pyanaconda.modules.common.util import is_module_available
 from pyanaconda.ui.categories.system import SystemCategory
@@ -35,7 +34,7 @@ import blivet.arch
 from simpleline.render.widgets import CheckboxWidget, EntryWidget, TextWidget
 from simpleline.render.containers import ListColumnContainer
 from simpleline.render.screen import InputState
-from com_redhat_kdump.common import getMemoryBounds, getLuksDevices
+from com_redhat_kdump.common import getMemoryBounds, getLuksDevices, is_encrypted_dump_supported
 from com_redhat_kdump.i18n import N_, _
 from com_redhat_kdump.constants import FADUMP_CAPABLE_FILE, KDUMP, ENCRYPTION_WARNING
 
@@ -95,7 +94,7 @@ class KdumpSpoke(NormalTUISpoke):
             return _("Kdump is disabled")
         if not self._ready:
             return _("Checking storage...")
-        if self._luks_devs and blivet.arch.get_arch() not in ("x86_64", "aarch64", "ppc64le"):
+        if self._luks_devs and not is_encrypted_dump_supported():
             return _("Kdump may require extra setup for encrypted devices.")
         return _("Kdump is enabled")
 
@@ -123,7 +122,7 @@ class KdumpSpoke(NormalTUISpoke):
                     "installation."))
                 self.window.add(message)
 
-            if self._luks_devs and blivet.arch.get_arch() not in ("x86_64", "aarch64", "ppc64le"):
+            if self._luks_devs and not is_encrypted_dump_supported():
                 self.window.add_separator()
                 message = TextWidget(_(ENCRYPTION_WARNING))
                 self.window.add(message)

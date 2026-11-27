@@ -24,12 +24,11 @@ from pyanaconda.modules.common.base import KickstartService
 from pyanaconda.modules.common.containers import TaskContainer
 from pyanaconda.modules.common.structures.requirement import Requirement
 
-from com_redhat_kdump.common import getMemoryBounds
+from com_redhat_kdump.common import getMemoryBounds, is_encrypted_dump_supported
 from com_redhat_kdump.constants import KDUMP
 from com_redhat_kdump.service.installation import KdumpBootloaderConfigurationTask, KdumpInstallationTask, KdumpCrypttabSetupTask
 from com_redhat_kdump.service.kdump_interface import KdumpInterface
 from com_redhat_kdump.service.kickstart import KdumpKickstartSpecification
-import blivet.arch
 
 log = logging.getLogger(__name__)
 
@@ -145,7 +144,7 @@ class KdumpService(KickstartService):
             )
         ]
 
-        if self.kdump_enabled and blivet.arch.get_arch() in ("x86_64", "aarch64", "ppc64le"):
+        if self.kdump_enabled and is_encrypted_dump_supported():
             tasks.append(
                 KdumpCrypttabSetupTask(
                     sysroot=conf.target.system_root
