@@ -31,11 +31,10 @@ from pyanaconda.ui.categories.system import SystemCategory
 from pyanaconda.ui.gui.spokes import NormalSpoke
 from pyanaconda.ui.gui.utils import fancy_set_sensitive
 from pyanaconda.ui.communication import hubQ
-import blivet.arch
 
 from com_redhat_kdump.i18n import _, N_
 from com_redhat_kdump.constants import FADUMP_CAPABLE_FILE, KDUMP, ENCRYPTION_WARNING
-from com_redhat_kdump.common import getTotalMemory, getMemoryBounds, getLuksDevices
+from com_redhat_kdump.common import getTotalMemory, getMemoryBounds, getLuksDevices, is_encrypted_dump_supported
 
 __all__ = ["KdumpSpoke"]
 
@@ -136,7 +135,7 @@ class KdumpSpoke(NormalSpoke):
         self._enableButton.emit("toggled")
 
         self.clear_info()
-        if self._luks_devs and blivet.arch.get_arch() != "x86_64":
+        if self._luks_devs and not is_encrypted_dump_supported():
             self.set_warning(_(ENCRYPTION_WARNING))
 
     def apply(self):
