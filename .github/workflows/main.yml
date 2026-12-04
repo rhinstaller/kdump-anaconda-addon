@@ -8,7 +8,7 @@ jobs:
     container: docker.io/fedora:latest
     steps:
       - name: Install dependent packages for tests
-        run: dnf install anaconda python-pytest python-blivet pylint make -yq
+        run: dnf install anaconda anaconda-gui python-pytest python-blivet pylint make -yq
 
       - name: Check out repository
         uses: actions/checkout@v4
